@@ -12,10 +12,13 @@ import { QuizResultat, Correction } from '../../types';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 export default function QuizResultatScreen({ route, navigation }: any) {
-  const { resultat, corrections, chapitreId } = route.params as {
+  const { resultat, corrections, chapitreId, quizId, moduleId, type } = route.params as {
     resultat: QuizResultat;
     corrections: Correction[];
     chapitreId: number;
+    quizId: number;
+    moduleId: number;
+    type: 'theorique' | 'pratique';
   };
 
   const getScoreColor = () => {
@@ -30,17 +33,17 @@ export default function QuizResultatScreen({ route, navigation }: any) {
     return 'close-circle';
   };
 
-  const handleRetourChapitre = () => {
-    navigation.navigate('CoursTheorique');
+  const handleRetourModule = () => {
+    navigation.popTo('ModuleDetail', { moduleId, type });
   };
 
   const handleRepasserQuiz = () => {
-    navigation.goBack();
+    navigation.replace('Quiz', { chapitreId, quizId, moduleId, type });
   };
 
   const handleRetourAccueil = () => {
-  navigation.navigate('Dashboard');
-};
+    navigation.navigate('Dashboard');
+  };
 
   return (
     <SafeAreaProvider>
@@ -177,39 +180,36 @@ export default function QuizResultatScreen({ route, navigation }: any) {
         </ScrollView>
 
         <View style={styles.footer}>
-  {!resultat.reussi && (
-    <TouchableOpacity
-      style={styles.secondaryButton}
-      onPress={handleRepasserQuiz}
-    >
-      <Ionicons name="refresh" size={20} color={theme.colors.primary} />
-      <Text style={styles.secondaryButtonText}>Repasser le quiz</Text>
-    </TouchableOpacity>
-  )}
-  <TouchableOpacity
-    style={[
-      styles.primaryButton,
-      !resultat.reussi && { flex: 1, marginLeft: theme.spacing.sm },
-    ]}
-    onPress={handleRetourChapitre}
-  >
-    <Text style={styles.primaryButtonText}>
-      {resultat.reussi ? 'Continuer' : 'Retour au chapitre'}
-    </Text>
-    <Ionicons name="arrow-forward" size={20} color={theme.colors.textInverse} />
-  </TouchableOpacity>
-
-  {/* ✅ Bouton Retour à l'accueil affiché uniquement si quiz réussi */}
-  {resultat.reussi && (
-    <TouchableOpacity
-      style={[styles.secondaryButton, { marginLeft: theme.spacing.sm }]}
-      onPress={handleRetourAccueil}
-    >
-      <Ionicons name="home" size={20} color={theme.colors.primary} />
-      <Text style={styles.secondaryButtonText}>Accueil</Text>
-    </TouchableOpacity>
-  )}
-</View>
+          <View style={styles.footerActions}>
+            {!resultat.reussi && (
+              <TouchableOpacity
+                style={[styles.secondaryButton, styles.footerActionButton]}
+                onPress={handleRepasserQuiz}
+              >
+                <Ionicons name="refresh" size={20} color={theme.colors.primary} />
+                <Text style={styles.secondaryButtonText}>Repasser</Text>
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              style={[
+                styles.primaryButton,
+                styles.footerActionButton,
+                !resultat.reussi && styles.footerActionWithMargin,
+              ]}
+              onPress={handleRetourModule}
+            >
+              <Ionicons name="arrow-back" size={20} color={theme.colors.textInverse} />
+              <Text style={styles.primaryButtonText}>Retour au module</Text>
+            </TouchableOpacity>
+          </View>
+          <TouchableOpacity
+            style={styles.homeButton}
+            onPress={handleRetourAccueil}
+          >
+            <Ionicons name="home" size={20} color={theme.colors.primary} />
+            <Text style={styles.homeButtonText}>Retour à l'accueil</Text>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
     </SafeAreaProvider>
   );
@@ -419,12 +419,21 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   footer: {
-    flexDirection: 'row',
     padding: theme.spacing.lg,
     backgroundColor: theme.colors.surface,
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
     ...theme.shadows.lg,
+  },
+  footerActions: {
+    flexDirection: 'column',
+  },
+  footerActionButton: {
+    width: '100%',
+    flex: 0,
+  },
+  footerActionWithMargin: {
+    marginTop: theme.spacing.sm,
   },
   secondaryButton: {
     flexDirection: 'row',
@@ -443,6 +452,7 @@ const styles = StyleSheet.create({
     marginLeft: theme.spacing.xs,
   },
   primaryButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -455,5 +465,17 @@ const styles = StyleSheet.create({
     ...theme.typography.button,
     color: theme.colors.textInverse,
     marginRight: theme.spacing.xs,
+  },
+  homeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: theme.spacing.md,
+    marginTop: theme.spacing.sm,
+  },
+  homeButtonText: {
+    ...theme.typography.button,
+    color: theme.colors.primary,
+    marginLeft: theme.spacing.xs,
   },
 });

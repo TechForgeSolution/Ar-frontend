@@ -21,6 +21,7 @@ import { formatCurrency } from '../../utils/formatters';
 import Card from '../../components/common/Card';
 import ProgressBar from '../../components/common/ProgressBar';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { CfpamPanel } from '../../components/CfpamPanel';
 import Svg, { Path } from 'react-native-svg';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -180,6 +181,10 @@ const DashboardScreen: React.FC = () => {
           />
         }
       >
+        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+          <CfpamPanel onCredited={fetchDashboard} />
+        </View>
+
         {advertisement && (
           <View style={styles.advertisement}>
             <TouchableOpacity onPress={openAdvertisement} activeOpacity={0.9}>
@@ -204,6 +209,21 @@ const DashboardScreen: React.FC = () => {
         )}
 
         {/* ── Header ─────────────────────────────────────────── */}
+        <TouchableOpacity
+          style={styles.spotCard}
+          onPress={() => navigation.navigate('SpotPublicitaire')}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Regarder le spot publicitaire Ange Raphaël"
+        >
+          <View style={styles.spotIcon}><Ionicons name="play" size={22} color="#FFFFFF" /></View>
+          <View style={styles.spotTextContainer}>
+            <Text style={styles.spotEyebrow}>AUTO-ÉCOLE ANGE RAPHAËL</Text>
+            <Text style={styles.spotTitle}>Découvrez notre spot publicitaire</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+        </TouchableOpacity>
+
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity
@@ -412,6 +432,11 @@ const styles = StyleSheet.create({
   advertisementLabel: { color: '#64748B', fontSize: 12, fontWeight: '600' },
   advertisementDismiss: { paddingVertical: 8, paddingHorizontal: 10 },
   advertisementDismissText: { color: '#2563EB', fontSize: 13, fontWeight: '600' },
+  spotCard: { marginHorizontal: 20, marginTop: 12, marginBottom: 4, minHeight: 86, paddingHorizontal: 16, borderRadius: 16, backgroundColor: '#1D4ED8', flexDirection: 'row', alignItems: 'center', shadowColor: '#1D4ED8', shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.2, shadowRadius: 8, elevation: 4 },
+  spotIcon: { width: 44, height: 44, borderRadius: 22, marginRight: 12, backgroundColor: '#3B82F6', alignItems: 'center', justifyContent: 'center' },
+  spotTextContainer: { flex: 1 },
+  spotEyebrow: { color: '#BFDBFE', fontSize: 10, fontWeight: '700', letterSpacing: 0.7 },
+  spotTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '700', marginTop: 3 },
 
   // ── Header ──────────────────────────────────────────────────────────────
   header: {

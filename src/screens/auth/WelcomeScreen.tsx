@@ -1,11 +1,9 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  Platform,
-  ActivityIndicator,
   Image,
   Linking,
   Dimensions,
@@ -14,8 +12,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../types';
-import { theme } from '../../config/theme';
-import { useAuth } from '../../context/AuthContext';
 import { Audio } from 'expo-av';
 
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -124,12 +120,6 @@ type Props = {
 };
 
 const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
-  const { loginGoogle, loginApple, loginBiometrie, biometrieDisponible, biometrieActivee } = useAuth();
-
-  const [loadingGoogle,     setLoadingGoogle]    = useState(false);
-  const [loadingApple,      setLoadingApple]     = useState(false);
-  const [loadingBiometrie,  setLoadingBiometrie] = useState(false);
-
   // ─── Ref sur le Sound pour pouvoir le stopper au démontage ───
   const soundRef = useRef<Audio.Sound | null>(null);
 
@@ -179,10 +169,6 @@ const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
       }
     };
   }, []);
-
-  const handleGoogle    = async () => { setLoadingGoogle(true);    await loginGoogle();    setLoadingGoogle(false);    };
-  const handleApple     = async () => { setLoadingApple(true);     await loginApple();     setLoadingApple(false);     };
-  const handleBiometrie = async () => { setLoadingBiometrie(true); await loginBiometrie(); setLoadingBiometrie(false); };
 
   return (
     <View style={styles.root}>
@@ -248,7 +234,7 @@ const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
           En continuant, vous acceptez nos{' '}
           <Text
             style={styles.cguLink}
-            onPress={() => { playTapSound(); Linking.openURL('https://ange-raphael.supahuman.site/politique.html'); }}
+            onPress={() => { playTapSound(); Linking.openURL('https://ange-raphael.tfs237.com/politique.html'); }}
           >
             conditions{'\n'}d'utilisation
           </Text>

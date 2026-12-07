@@ -25,12 +25,13 @@ import ParrainageScreen from '../screens/parrainage/ParrainageScreen';
 import FilleulsScreen from '../screens/parrainage/FilleulsScreen';
 import ArbreParrainageScreen from '../screens/parrainage/ArbreParrainageScreen';
 import CniInscriptionScreen from '../screens/cni/CniInscriptionscreen';
+import SpotPublicitaireScreen from '../screens/main/SpotPublicitaireScreen';
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
 const MainStackNavigator: React.FC = () => {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator id="main-stack" screenOptions={{ headerShown: false }}>
       {/* Écran principal avec PagerView + TabBar */}
       <Stack.Screen name="Dashboard" component={MainNavigator} />
 
@@ -43,6 +44,7 @@ const MainStackNavigator: React.FC = () => {
       <Stack.Screen name="Transfert" component={TransfertScreen} />
       <Stack.Screen name="Historique" component={HistoriqueScreen} />
       <Stack.Screen name="PayerFrais" component={PayerFraisScreen} />
+      <Stack.Screen name="SpotPublicitaire" component={SpotPublicitaireScreen} />
 
       {/* Cours */}
       <Stack.Screen name="CoursTheorique" component={CoursTheoriqueScreen} />

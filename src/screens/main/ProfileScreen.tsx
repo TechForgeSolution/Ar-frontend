@@ -98,7 +98,7 @@ export const ProfileScreen = () => {
   };
 
   const handleConfidentialite = () => {
-    Linking.openURL('https://ange-raphael.supahuman.site/politique.html');
+    Linking.openURL('https://ange-raphael.tfs237.com/politique.html');
   };
 
   // ─── Info row ────────────────────────────────────────────────────────────────

@@ -112,6 +112,8 @@ export default function ChapitreDetailScreen({ route, navigation }: any) {
               navigation.navigate('Quiz', {
                 chapitreId,
                 quizId: chapitre.quiz!.id,
+                moduleId,
+                type,
               });
             },
           },
@@ -121,6 +123,8 @@ export default function ChapitreDetailScreen({ route, navigation }: any) {
       navigation.navigate('Quiz', {
         chapitreId,
         quizId: chapitre.quiz.id,
+        moduleId,
+        type,
       });
     }
   };

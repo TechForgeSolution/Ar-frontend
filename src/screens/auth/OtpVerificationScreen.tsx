@@ -24,14 +24,9 @@ const C = {
 
 const OtpVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
   const params = route.params;
-  const email = params.mode === 'email_verification' ? params.email : undefined;
-  const telephone = params.mode === 'telephone_registration' || params.mode === 'telephone_recovery'
-    ? params.telephone
-    : undefined;
+  const telephone = params.telephone;
   const mode = params.mode;
   const {
-    verifierOtpEmail,
-    envoyerOtpEmail,
     verifierOtpTelephone,
     envoyerOtpTelephone,
     reinitialiserMotDePasseTelephone,
@@ -70,9 +65,7 @@ const OtpVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
     if (fullCode.length !== 6) return;
     setLoading(true);
     try {
-      if (mode === 'email_verification' && email) {
-        await verifierOtpEmail(email, fullCode);
-      } else if (telephone && (mode === 'telephone_registration' || mode === 'telephone_recovery')) {
+      if (telephone) {
         const token = await verifierOtpTelephone(
           telephone,
           mode === 'telephone_registration' ? 'inscription' : 'recuperation',
@@ -95,9 +88,7 @@ const OtpVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
     if (resendCooldown > 0) return;
     setResending(true);
     let sent = false;
-    if (mode === 'email_verification' && email) {
-      sent = await envoyerOtpEmail(email);
-    } else if (telephone && (mode === 'telephone_registration' || mode === 'telephone_recovery')) {
+    if (telephone) {
       sent = await envoyerOtpTelephone(
         telephone,
         mode === 'telephone_registration' ? 'inscription' : 'recuperation'
@@ -135,10 +126,6 @@ const OtpVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const codeComplete = code.join('').length === 6;
 
-  // Affichage masqué de l'email : j***@gmail.com
-  const maskedEmail = email
-    ? email.replace(/(.{1}).+(@.+)/, '$1***$2')
-    : '';
   const maskedTelephone = telephone
     ? `${telephone.slice(0, 2)} ••• ••• ${telephone.slice(-3)}`
     : '';
@@ -156,21 +143,19 @@ const OtpVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
 
           <View style={s.hero}>
             <View style={s.appIcon}>
-              <Ionicons name={telephone ? 'logo-whatsapp' : 'mail-outline'} size={34} color="#fff" />
+              <Ionicons name="logo-whatsapp" size={34} color="#fff" />
             </View>
             <Text style={s.heroTitle}>{codeVerified ? 'Choisissez un nouveau mot de passe' : 'Vérification'}</Text>
             <Text style={s.heroSub}>
-              {telephone
-                ? (mode === 'telephone_registration'
-                  ? 'Un code a été envoyé sur WhatsApp à'
-                  : 'Un code de récupération a été envoyé sur WhatsApp à')
-                : 'Code envoyé par e-mail à'}
+              {mode === 'telephone_registration'
+                ? 'Un code a été envoyé sur WhatsApp à'
+                : 'Un code de récupération a été envoyé sur WhatsApp à'}
               {'\n'}
-              <Text style={s.highlight}>{telephone ? maskedTelephone : maskedEmail}</Text>
+              <Text style={s.highlight}>{maskedTelephone}</Text>
             </Text>
             <View style={s.infoPill}>
               <Ionicons name="time-outline" size={14} color={C.textMuted} />
-              <Text style={s.infoPillText}>Le code expire dans {telephone ? '5' : '10'} minutes</Text>
+              <Text style={s.infoPillText}>Le code expire dans 5 minutes</Text>
             </View>
           </View>
 
@@ -224,7 +209,7 @@ const OtpVerificationScreen: React.FC<Props> = ({ navigation, route }) => {
               </View>
 
               <TouchableOpacity style={s.changeRow} onPress={() => navigation.goBack()} disabled={loading}>
-                <Text style={s.changeText}>{telephone ? 'Changer de numéro WhatsApp' : "Changer d'adresse e-mail"}</Text>
+                <Text style={s.changeText}>Changer de numéro WhatsApp</Text>
               </TouchableOpacity>
             </>
           ) : (

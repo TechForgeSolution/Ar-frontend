@@ -20,8 +20,6 @@ type Props = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'>;
 };
 
-type LoginMethod = 'telephone' | 'email';
-
 // ─── Palette ──────────────────────────────────────────────
 const C = {
   primary:  '#2563EB',
@@ -78,16 +76,11 @@ const PasswordInput: React.FC<{
 const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const {
     login,
-    loginGoogle,
-    loginApple,
     loginBiometrie,
     biometrieDisponible,
-    biometrieActivee,
   } = useAuth();
 
-  const [method,    setMethod]    = useState<LoginMethod>('telephone');
   const [telephone, setTelephone] = useState('');
-  const [email,     setEmail]     = useState('');
   const [password,  setPassword]  = useState('');
   const [loading,   setLoading]   = useState(false);
   const [errors,    setErrors]    = useState<Record<string, string>>({});
@@ -110,21 +103,10 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
   }, [biometrieDisponible]);
   // ─────────────────────────────────────────────────────────
 
-  const switchMethod = (m: LoginMethod) => {
-    if (m === method || loading) return;
-    setMethod(m);
-    setErrors({});
-  };
-
   const validate = (): boolean => {
     const e: Record<string, string> = {};
-    if (method === 'telephone') {
-      if (!telephone.trim() || telephone.trim().length < 9)
-        e.telephone = 'Numéro invalide (9 chiffres min.)';
-    } else {
-      if (!email.trim() || !email.includes('@'))
-        e.email = 'Adresse email invalide';
-    }
+    if (telephone.trim().length !== 9)
+      e.telephone = 'Entrez un numéro WhatsApp valide de 9 chiffres';
     if (!password.trim()) e.password = 'Le mot de passe est requis';
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -133,18 +115,9 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const handleLogin = async () => {
     if (!validate()) return;
     setLoading(true);
-    const identifier = method === 'telephone' ? telephone.trim() : email.trim();
-    const result = await login(identifier, password.trim()) as any;
-    if (!result.success && result.needsOtp && result.telephone) {
-      navigation.navigate('OtpVerification', {
-        telephone: result.telephone,
-      });
-    }
+    await login(telephone.trim(), password.trim());
     setLoading(false);
   };
-
-  const handleGoogle    = async () => { setLoading(true); await loginGoogle();    setLoading(false); };
-  const handleApple     = async () => { setLoading(true); await loginApple();     setLoading(false); };
 
   // ── AJOUT : handler biométrie (réutilisé par le useEffect + le bouton) ──
   const handleBiometrie = async () => {
@@ -153,57 +126,33 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
     setLoading(false);
   };
 
-  // ── Champ identifiant (téléphone ou email) ────────────────
+  // ── Champ numéro WhatsApp ─────────────────────────────────
   const renderIdentifierField = () => {
-    const hasError = method === 'telephone' ? errors.telephone : errors.email;
-
-    if (method === 'telephone') {
-      return (
-        <View>
-          <View style={[s.inputWrap, idFocused && s.inputFocused, !!hasError && s.inputError]}>
-            <View style={s.phonePrefix}>
-              <Text style={s.phonePrefixFlag}>🇨🇲</Text>
-              <Text style={s.phonePrefixCode}>+237</Text>
-              <View style={s.phonePrefixDivider} />
-            </View>
-            <TextInput
-              style={s.input}
-              placeholder="696087354"
-              placeholderTextColor={C.textLight}
-              value={telephone}
-              onChangeText={v => { setTelephone(v); setErrors(p => ({ ...p, telephone: '' })); }}
-              keyboardType="phone-pad"
-              maxLength={9}
-              editable={!loading}
-              onFocus={() => setIdFocused(true)}
-              onBlur={() => setIdFocused(false)}
-            />
-          </View>
-          {!!errors.telephone && <Text style={s.errorText}>{errors.telephone}</Text>}
-        </View>
-      );
-    }
-
     return (
       <View>
-        <View style={[s.inputWrap, idFocused && s.inputFocused, !!hasError && s.inputError]}>
-          <View style={s.inputIcon}>
-            <Ionicons name="mail-outline" size={18} color={C.textLight} />
+        <View style={[s.inputWrap, idFocused && s.inputFocused, !!errors.telephone && s.inputError]}>
+          <View style={s.phonePrefix}>
+            <Text style={s.phonePrefixFlag}>🇨🇲</Text>
+            <Text style={s.phonePrefixCode}>+237</Text>
+            <View style={s.phonePrefixDivider} />
           </View>
           <TextInput
             style={s.input}
-            placeholder="votre@email.com"
+            placeholder="696087354"
             placeholderTextColor={C.textLight}
-            value={email}
-            onChangeText={v => { setEmail(v); setErrors(p => ({ ...p, email: '' })); }}
-            keyboardType="email-address"
-            autoCapitalize="none"
+            value={telephone}
+            onChangeText={v => {
+              setTelephone(v.replace(/\D/g, '').slice(0, 9));
+              setErrors(p => ({ ...p, telephone: '' }));
+            }}
+            keyboardType="phone-pad"
+            maxLength={9}
             editable={!loading}
             onFocus={() => setIdFocused(true)}
             onBlur={() => setIdFocused(false)}
           />
         </View>
-        {!!errors.email && <Text style={s.errorText}>{errors.email}</Text>}
+        {!!errors.telephone && <Text style={s.errorText}>{errors.telephone}</Text>}
       </View>
     );
   };
@@ -256,7 +205,7 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* ── Label identifiant dynamique ── */}
           <Text style={s.fieldLabel}>
-            {method === 'telephone' ? 'Numéro de téléphone' : 'Adresse email'}
+            Numéro WhatsApp
           </Text>
           {renderIdentifierField()}
 
@@ -313,13 +262,6 @@ const LoginScreen: React.FC<Props> = ({ navigation }) => {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity onPress={() => switchMethod(method === 'telephone' ? 'email' : 'telephone')} disabled={loading}>
-              <Text style={s.toggleMethodLink}>
-                {method === 'telephone'
-                  ? 'Se connecter via email'
-                  : '← Se connecter via téléphone'}
-              </Text>
-            </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -482,36 +424,11 @@ const s = StyleSheet.create({
   },
   biometricText: { fontSize: 14, fontWeight: '500', color: '#374151' },
 
-  divider:      { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  dividerLine:  { flex: 1, height: 1, backgroundColor: C.border },
-  dividerLabel: { fontSize: 11, fontWeight: '500', color: C.textLight, letterSpacing: 0.8 },
-
-  socialRow: { flexDirection: 'row', gap: 10, marginBottom: 28 },
-  socialBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: C.white,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: C.border,
-    paddingVertical: 13,
-  },
-  googleG:       { fontSize: 15, fontWeight: '700', color: '#4285F4' },
-  socialBtnText: { fontSize: 14, fontWeight: '500', color: C.textPrimary },
-
   bottomLinks:  { alignItems: 'center', gap: 12 },
   registerRow:  { flexDirection: 'row', alignItems: 'center' },
   registerText: { fontSize: 14, color: C.textMuted },
   registerLink: { fontSize: 14, color: C.primary, fontWeight: '600' },
 
-  toggleMethodLink: {
-    fontSize: 13,
-    color: C.textLight,
-    textDecorationLine: 'underline',
-  },
 });
 
 export default LoginScreen;

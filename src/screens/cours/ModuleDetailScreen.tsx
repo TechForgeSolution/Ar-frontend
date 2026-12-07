@@ -22,8 +22,11 @@ export default function ModuleDetailScreen({ route, navigation }: any) {
   const { token } = useAuth();
 
   useEffect(() => {
-    loadModule();
-  }, []);
+    const unsubscribe = navigation.addListener('focus', () => {
+      loadModule();
+    });
+    return unsubscribe;
+  }, [navigation]);
 
   const loadModule = async () => {
     try {

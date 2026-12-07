@@ -382,9 +382,6 @@ export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
   OtpVerification: {
-    mode: 'email_verification';
-    email: string;
-  } | {
     mode: 'telephone_registration';
     telephone: string;
     registrationData: {
@@ -400,12 +397,7 @@ export type AuthStackParamList = {
   } | {
     mode: 'telephone_recovery';
     telephone: string;
-  } | {
-    mode?: undefined;
-    telephone?: string;
-    email?: undefined;
   };
-  RegisterCompletion: undefined;
   ForgotPassword: undefined;
 };
 
@@ -417,17 +409,26 @@ export type MainStackParamList = {
   Transfert: undefined;
   Historique: undefined;
   PayerFrais: undefined;
+  CniInscription: undefined;
+  SpotPublicitaire: undefined;
   CoursTheorique: undefined;
   CoursPratique: undefined;
-ModuleDetail: { moduleId: number; type: 'theorique' | 'pratique'; premierDepotEffectue?: boolean };  ChapitreDetail: { chapitreId: number; moduleId: number; type: 'theorique' | 'pratique' };
+ModuleDetail: { moduleId: number; type: 'theorique' | 'pratique'; premierDepotEffectue?: boolean };
+ChapitreDetail: { chapitreId: number; moduleId: number; type: 'theorique' | 'pratique' };
   LeconDetail: { leconId: number; chapitreId: number; moduleId: number; type: 'theorique' | 'pratique' };
   LeconWebView: { url: string; titre: string; leconId: number };
   LeconVideo: { url: string; titre: string; leconId: number; contenu?: string };
-  Quiz: { chapitreId: number; quizId: number };
-  QuizResultat: { resultat: QuizResultat; corrections: Correction[]; chapitreId: number };
+  Quiz: { chapitreId: number; quizId: number; moduleId: number; type: 'theorique' | 'pratique' };
+  QuizResultat: {
+    resultat: QuizResultat;
+    corrections: Correction[];
+    chapitreId: number;
+    quizId: number;
+    moduleId: number;
+    type: 'theorique' | 'pratique';
+  };
    // ✅ Parrainage
   Parrainage: undefined;
   Filleuls: undefined;
   ArbreParrainage: undefined;
 };
-

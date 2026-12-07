@@ -18,7 +18,7 @@ import Toast from 'react-native-toast-message';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 export default function QuizScreen({ route, navigation }: any) {
-  const { chapitreId, quizId } = route.params;
+  const { chapitreId, quizId, moduleId, type } = route.params;
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -122,6 +122,9 @@ export default function QuizScreen({ route, navigation }: any) {
           resultat: response.resultat,
           corrections: response.corrections,
           chapitreId,
+          quizId,
+          moduleId,
+          type,
         });
       }
     } catch (error: any) {

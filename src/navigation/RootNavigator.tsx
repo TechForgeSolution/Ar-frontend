@@ -17,6 +17,7 @@ const RootNavigator: React.FC = () => {
 
   return (
     <Stack.Navigator
+      id="root-stack"
       screenOptions={{
         headerShown: false,
         orientation: 'all',

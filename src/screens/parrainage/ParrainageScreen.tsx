@@ -440,6 +440,11 @@ const styles = StyleSheet.create({
   },
 
   /* ── HOW IT WORKS ── */
+  shareMessageText: {
+    fontSize: 14,
+    color: '#475569',
+    lineHeight: 21,
+  },
   howTitle: {
     fontSize: 18,
     fontWeight: '800',
